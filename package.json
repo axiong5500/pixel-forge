@@ -1,0 +1,28 @@
+{
+  "name": "watermark-remover",
+  "version": "1.0.0",
+  "description": "APP 端批量图片去水印云端服务",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "docker:build": "docker compose build",
+    "docker:build:enhancer": "docker compose build image-enhancer",
+    "docker:up": "docker compose up -d",
+    "docker:up:enhancer": "docker compose up -d image-enhancer",
+    "docker:down": "docker compose down"
+  },
+  "keywords": [
+    "watermark",
+    "image",
+    "opencv",
+    "docker"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@techstark/opencv-js": "^5.0.0-release.1",
+    "busboy": "^1.6.0",
+    "jszip": "^3.10.2",
+    "sharp": "^0.35.6"
+  }
+}

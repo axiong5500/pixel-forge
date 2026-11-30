@@ -1,0 +1,55 @@
+services:
+  image-enhancer:
+    build:
+      context: ./image-enhancer
+      args:
+        HF_ENDPOINT: ${HF_ENDPOINT:-}
+        SKIP_REALESRGAN: ${SKIP_REALESRGAN:-0}
+    image: image-enhancer:latest
+    container_name: image-enhancer
+    restart: unless-stopped
+    ports:
+      # 冒号左侧是服务器对外端口，在 .env 中用 ENHANCER_PORT 修改
+      - "${ENHANCER_PORT:-5180}:5180"
+    environment:
+      PORT: 5180
+      HOST: 0.0.0.0
+      # auto 优先 Real-ESRGAN，模型缺失时自动回退 OpenCV 超分
+      ENHANCER_ENGINE: ${ENHANCER_ENGINE:-auto}
+      MODEL_DIR: /app/models
+      TILE_SIZE: ${TILE_SIZE:-256}
+      TILE_PAD: ${TILE_PAD:-10}
+      # 超大原图等比缩小后再推理，避免 CPU 内存暴涨
+      MAX_INPUT_SIDE: ${MAX_INPUT_SIDE:-1600}
+      # 单次最多 20 张，单张上限 20MB
+      MAX_FILES: ${MAX_FILES:-20}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-20971520}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:'+os.getenv('PORT','5180')+'/api/health',timeout=5).status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  watermark-remover:
+    build: .
+    image: watermark-remover:latest
+    container_name: watermark-remover
+    restart: unless-stopped
+    ports:
+      # 冒号左侧是服务器对外端口，在 .env 中用 PORT 修改
+      - "${PORT:-5173}:5173"
+    environment:
+      PORT: 5173
+      HOST: 0.0.0.0
+      # 超大照片等比缩小后再处理，避免内存暴涨
+      MAX_SIDE: ${MAX_SIDE:-2200}
+      # 单次最多 20 张，单张上限 20MB
+      MAX_FILES: ${MAX_FILES:-20}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-20971520}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 30s

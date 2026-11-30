@@ -1,0 +1,5 @@
+Pillow>=10,<14
+numpy>=1.26,<2.3
+opencv-contrib-python-headless>=4.9,<5
+openvino>=2024.0
+huggingface-hub>=0.23

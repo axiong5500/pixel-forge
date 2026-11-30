@@ -1,0 +1,24 @@
+# 依赖与运行时产物（镜像构建时自动安装/生成，不入库）
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地配置（用 .env.example 复制）
+.env
+.env.local
+
+# 模型与测试数据（体积大，构建时下载 / 用 make_samples.py 生成）
+image-enhancer/models/
+image-enhancer/.tmp-test/
+samples/*.png
+samples/*.jpg
+samples/*.jpeg
+samples/*.webp
+*.zip
+
+# 编辑器
+.idea/
+.vscode/

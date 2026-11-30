@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>AI 画质增强</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-icon">AI</div>
+      <div>
+        <h1>AI 画质增强</h1>
+        <p>云端超分修复 · 一次最多 20 张</p>
+      </div>
+    </header>
+
+    <section class="card upload-card">
+      <label class="upload-zone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/*" multiple hidden />
+        <span class="upload-plus">＋</span>
+        <strong>上传图片 / 拍照</strong>
+        <small>支持 JPG、PNG、WEBP，单张不超过 20MB</small>
+      </label>
+      <div id="fileList" class="file-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>增强设置</h2>
+
+      <div class="field">
+        <label for="engineSelect">处理引擎</label>
+        <select id="engineSelect">
+          <option value="auto">自动（推荐）</option>
+          <option value="realesrgan">Real-ESRGAN</option>
+          <option value="opencv">OpenCV 超分</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="modelSelect">模型</label>
+        <select id="modelSelect">
+          <option value="auto">自动选择</option>
+          <optgroup label="Real-ESRGAN">
+            <option value="x4plus">x4plus · 通用照片</option>
+            <option value="x2plus">x2plus · 通用照片</option>
+            <option value="anime">anime · 动漫插画</option>
+          </optgroup>
+          <optgroup label="OpenCV">
+            <option value="edsr">EDSR · 细节优先</option>
+            <option value="fsrcnn">FSRCNN · 速度优先</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>放大倍数</label>
+        <div class="segmented" id="scaleGroup">
+          <button type="button" data-scale="2">2×</button>
+          <button type="button" data-scale="3">3×</button>
+          <button type="button" class="active" data-scale="4">4×</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="formatSelect">输出格式</label>
+          <select id="formatSelect">
+            <option value="auto">保持原格式</option>
+            <option value="png">PNG（无损）</option>
+            <option value="jpg">JPG（体积小）</option>
+            <option value="webp">WEBP</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="suffixInput">文件名后缀</label>
+          <input id="suffixInput" type="text" value="_画质提升" maxlength="32" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="qualityRange">输出质量 <b id="qualityValue">92</b></label>
+        <input id="qualityRange" type="range" min="50" max="100" value="92" />
+      </div>
+    </section>
+
+    <section id="resultSection" class="card result-section" hidden>
+      <div class="section-head">
+        <h2>增强结果</h2>
+        <button id="downloadAll" class="secondary" type="button">下载全部 ZIP</button>
+      </div>
+      <div id="resultList" class="result-list"></div>
+    </section>
+
+    <p id="status" class="status"></p>
+  </main>
+
+  <div class="action-bar">
+    <span id="countText">未选择图片</span>
+    <button id="processBtn" type="button" disabled>开始增强</button>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/vendor/jszip.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

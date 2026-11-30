@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>水印清除大师 · 批量一键去水印</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="boot" class="boot">
+    <div class="boot-spinner"></div>
+    <div class="boot-text">正在连接云端处理服务…</div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div class="brand-copy">
+          <h1>水印清除大师</h1>
+          <p>批量 · 一键 · 云端处理</p>
+        </div>
+      </div>
+      <div id="engineStatus" class="engine-status"><i></i>连接中</div>
+    </header>
+
+    <main class="scroll-area">
+      <!-- 上传 -->
+      <section class="card upload-card">
+        <button id="dropZone" class="upload-zone" type="button">
+          <span class="upload-icon">＋</span>
+          <span class="upload-copy">
+            <strong id="uploadTitle">添加图片</strong>
+            <small>拍照或从相册选择，支持多选</small>
+          </span>
+          <span class="upload-chevron">›</span>
+        </button>
+        <div id="imageStrip" class="image-strip hidden"></div>
+        <div class="strip-hint hidden" id="stripHint">
+          <span id="imageCount">0 张图片</span>
+          <button id="clearAll" class="link-btn" type="button">清空</button>
+        </div>
+      </section>
+
+      <!-- 编辑 -->
+      <section class="card editor-card">
+        <div class="card-head">
+          <div>
+            <h2>标注水印</h2>
+            <p id="activeInfo">添加图片后可框选或涂抹水印</p>
+          </div>
+          <span id="maskModeTag" class="tag">共享标注 · 适用全部</span>
+        </div>
+
+        <div class="tool-row primary-tools">
+          <button class="tool-chip active" data-tool="rect" type="button">▭ 框选</button>
+          <button class="tool-chip" data-tool="brush" type="button">✎ 画笔</button>
+          <button class="tool-chip" data-tool="eraser" type="button">⌫ 橡皮</button>
+          <button class="tool-chip" data-tool="pan" type="button">✥ 移动</button>
+        </div>
+        <div class="tool-row secondary-tools">
+          <button id="autoMarkBtn" class="tool-chip accent" type="button">✦ 智能识别</button>
+          <button id="undoBtn" class="tool-chip" type="button">↶ 撤销</button>
+          <button id="clearMaskBtn" class="tool-chip" type="button">清空标注</button>
+          <div class="zoom-controls">
+            <button id="zoomOutBtn" class="icon-btn" type="button" aria-label="缩小">−</button>
+            <span id="zoomLabel">适应</span>
+            <button id="zoomInBtn" class="icon-btn" type="button" aria-label="放大">＋</button>
+          </div>
+        </div>
+
+        <div id="previewArea" class="preview-area">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-illustration">🖼️</div>
+            <div class="empty-title">还没有图片</div>
+            <div class="empty-desc">添加图片后，在这里框选或涂抹水印区域</div>
+          </div>
+          <div id="canvasWrap" class="canvas-wrap hidden">
+            <canvas id="imageCanvas"></canvas>
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+          <div id="previewLoading" class="preview-loading hidden">识别中…</div>
+        </div>
+
+        <div class="brush-row">
+          <label>笔刷 <input id="brushRange" type="range" min="8" max="120" step="2" value="32" /></label>
+          <label>蒙版 <input id="maskOpacityRange" type="range" min="10" max="90" step="1" value="48" /></label>
+        </div>
+        <p class="editor-hint">红色半透明区域为将清除的水印 · 用 ＋/－ 缩放，移动工具可拖动</p>
+      </section>
+
+      <!-- 设置（折叠） -->
+      <section class="card settings-card">
+        <button id="settingsToggle" class="settings-toggle" type="button">
+          <span>⚙ 处理设置</span>
+          <span id="settingsArrow" class="chevron">⌄</span>
+        </button>
+        <div id="settingsBody" class="settings-body collapsed">
+          <label class="field">
+            <span class="field-label">识别方式</span>
+            <select id="modeSelect">
+              <option value="smart">智能识别 + 手动标注（推荐）</option>
+              <option value="auto">仅智能识别</option>
+              <option value="manual">仅手动标注</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">识别强度 <em id="strengthValue">中</em></span>
+            <input id="strengthRange" type="range" min="1" max="3" step="1" value="2" />
+          </label>
+          <label class="field">
+            <span class="field-label">修复算法</span>
+            <select id="algoSelect">
+              <option value="telea">快速修复（适合小面积水印）</option>
+              <option value="ns">精细修复（适合复杂背景）</option>
+            </select>
+          </label>
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label">输出格式</span>
+              <select id="formatSelect">
+                <option value="auto">保持原格式</option>
+                <option value="image/png">统一 PNG</option>
+                <option value="image/jpeg">统一 JPG</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">修复半径 <em id="radiusValue">3 px</em></span>
+              <input id="radiusRange" type="range" min="1" max="7" step="1" value="3" />
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">JPEG 质量 <em id="qualityValue">92%</em></span>
+            <input id="qualityRange" type="range" min="50" max="100" step="1" value="92" />
+          </label>
+          <label class="field">
+            <span class="field-label">文件名后缀</span>
+            <input id="suffixInput" class="text-input" type="text" value="_去水印" spellcheck="false" />
+          </label>
+          <p class="batch-note">单次最多 20 张；标注为所有图片共享，服务端按各图尺寸自动适配。</p>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section id="resultSection" class="card result-card hidden">
+        <div class="card-head">
+          <div>
+            <h2>处理结果</h2>
+            <p id="resultSummary">0 张图片已处理</p>
+          </div>
+        </div>
+        <div id="compareBox" class="compare-box hidden">
+          <span class="compare-label left">原图</span>
+          <span class="compare-label right">去水印后</span>
+          <div id="compareContainer" class="compare-container">
+            <img id="compareOriginal" class="compare-img" alt="原图" />
+            <img id="compareClean" class="compare-img compare-clean" alt="去水印后" />
+            <div id="compareSlider" class="compare-slider"></div>
+            <input id="compareRange" class="compare-range" type="range" min="0" max="100" value="50" />
+          </div>
+        </div>
+        <div id="resultGrid" class="result-grid"></div>
+        <div id="failedList" class="failed-list hidden"></div>
+      </section>
+    </main>
+
+    <!-- 底部固定操作栏 -->
+    <div class="bottom-bar">
+      <div id="progressWrap" class="progress-wrap hidden">
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        <span id="progressText">准备中…</span>
+        <button id="cancelBtn" class="link-btn danger" type="button">取消</button>
+      </div>
+      <div class="action-row">
+        <button id="processBtn" class="primary-btn" type="button" disabled>一键批量去水印</button>
+        <button id="downloadAllBtn" class="secondary-btn hidden" type="button">下载全部</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+  <script src="vendor/jszip.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
