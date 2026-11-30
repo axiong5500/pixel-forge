@@ -2,8 +2,8 @@
 # 一键部署：检查 Docker -> 下载/更新仓库 -> 生成 .env -> 构建并启动
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/axiong5500/kieslect-image-tools.git}"
-INSTALL_DIR="${INSTALL_DIR:-$HOME/kieslect-image-tools}"
+REPO_URL="${REPO_URL:-https://github.com/axiong5500/pixel-forge.git}"
+INSTALL_DIR="${INSTALL_DIR:-$HOME/pixel-forge}"
 
 echo "==> 检查 Docker"
 if ! command -v docker >/dev/null 2>&1; then

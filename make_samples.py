@@ -45,13 +45,13 @@ def add_watermark(img, text, seed):
     w, h = img.size
     draw.text((w - 250, h - 70), text, font=font, fill=(255, 255, 255, 105))
     draw.rounded_rectangle([24, h - 62, 158, h - 26], radius=10, fill=(255, 255, 255, 70))
-    draw.text((38, h - 56), "KIESLECT", font=load_font(20), fill=(255, 255, 255, 150))
+    draw.text((38, h - 56), "DEMO", font=load_font(20), fill=(255, 255, 255, 150))
     return Image.alpha_composite(img, overlay).convert("RGB")
 
 
 for i in range(3):
     img = make_bg(900, 620, i + 1)
-    out = add_watermark(img, f"@Kieslect_{i+1}", i + 1)
+    out = add_watermark(img, f"@demo_{i+1}", i + 1)
     out.save(OUT / f"sample_{i+1}.jpg", quality=92)
 
 print("已生成:", ", ".join(str(p.name) for p in sorted(OUT.glob("sample_*.jpg"))))

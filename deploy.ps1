@@ -1,8 +1,8 @@
 # 一键部署：检查 Docker -> 下载/更新仓库 -> 生成 .env -> 构建并启动
 $ErrorActionPreference = "Stop"
 
-$RepoUrl = if ($env:REPO_URL) { $env:REPO_URL } else { "https://github.com/axiong5500/kieslect-image-tools.git" }
-$InstallDir = if ($env:INSTALL_DIR) { $env:INSTALL_DIR } else { Join-Path $HOME "kieslect-image-tools" }
+$RepoUrl = if ($env:REPO_URL) { $env:REPO_URL } else { "https://github.com/axiong5500/pixel-forge.git" }
+$InstallDir = if ($env:INSTALL_DIR) { $env:INSTALL_DIR } else { Join-Path $HOME "pixel-forge" }
 
 Write-Host "==> 检查 Docker"
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {

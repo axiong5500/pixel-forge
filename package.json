@@ -1,7 +1,7 @@
 {
   "name": "watermark-remover",
   "version": "1.0.0",
-  "description": "APP 端批量图片去水印云端服务",
+  "description": "Self-hosted batch watermark removal service with a mobile-first UI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -18,7 +18,7 @@
     "docker"
   ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@techstark/opencv-js": "^5.0.0-release.1",
     "busboy": "^1.6.0",

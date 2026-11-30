@@ -38,7 +38,7 @@ def download_cv() -> None:
             continue
         try:
             print(f"[models] 下载 {filename} ...")
-            req = urllib.request.Request(url, headers={"User-Agent": "kieslect-image-tools/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "pixel-forge/1.0"})
             with urllib.request.urlopen(req, timeout=180) as resp, open(target, "wb") as out:
                 shutil.copyfileobj(resp, out)
             print(f"[models] 完成 {filename} ({target.stat().st_size} bytes)")
