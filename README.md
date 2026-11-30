@@ -7,7 +7,7 @@
 *Self-hosted, CPU-only image toolkit — batch watermark removal & Real-ESRGAN super resolution. No GPU, no cloud upload, no tracking.*
 
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](package.json)
+[![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)](package.json)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](image-enhancer/requirements.txt)
 [![CPU only](https://img.shields.io/badge/GPU-not%20required-success)](image-enhancer/engine.py)
 [![Self-hosted](https://img.shields.io/badge/100%25-self--hosted-blueviolet)](#-为什么值得一个-star)
@@ -126,7 +126,7 @@ flowchart TB
 | | 批量去水印 `watermark-remover` | AI 画质增强 `image-enhancer` |
 | --- | --- | --- |
 | 端口 | `5173` | `5180` |
-| 运行时 | Node.js 20 + WASM | Python 3.12 |
+| 运行时 | Node.js 22 + WASM | Python 3.12 |
 | 核心依赖 | `sharp`（编解码 / EXIF 方向）、`@techstark/opencv-js`、`jszip`、`busboy` | `Pillow`、`numpy`、`opencv-contrib-python-headless`、`openvino`、`huggingface-hub` |
 | 算法 | 多尺度暗异常检测 + 形态学 + 区域约束；`cv.inpaint` Telea / NS | Real-ESRGAN（x4plus / x2plus / anime）、EDSR、FSRCNN |
 | 输入 | 图片 + 共享蒙版（自动识别或手动标注） | 图片 + 引擎/模型/倍数参数 |
