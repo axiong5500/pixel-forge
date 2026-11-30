@@ -5,6 +5,7 @@ services:
       args:
         HF_ENDPOINT: ${HF_ENDPOINT:-}
         SKIP_REALESRGAN: ${SKIP_REALESRGAN:-0}
+        GITHUB_RAW_BASE: ${GITHUB_RAW_BASE:-}
     image: image-enhancer:latest
     container_name: image-enhancer
     restart: unless-stopped

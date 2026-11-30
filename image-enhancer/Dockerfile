@@ -25,11 +25,12 @@ COPY public ./public
 # HF_ENDPOINT 为空时不要设置该环境变量，否则 huggingface_hub 会解析到空地址
 ARG HF_ENDPOINT=""
 ARG SKIP_REALESRGAN=0
+ARG GITHUB_RAW_BASE=""
 # 模型下载失败只告警，不阻断镜像构建；运行时自动回退到 OpenCV EDSR/FSRCNN
 RUN if [ -n "${HF_ENDPOINT}" ]; then \
-      HF_ENDPOINT="${HF_ENDPOINT}" SKIP_REALESRGAN="${SKIP_REALESRGAN}" python download_models.py; \
+      HF_ENDPOINT="${HF_ENDPOINT}" SKIP_REALESRGAN="${SKIP_REALESRGAN}" GITHUB_RAW_BASE="${GITHUB_RAW_BASE}" python download_models.py; \
     else \
-      SKIP_REALESRGAN="${SKIP_REALESRGAN}" python download_models.py; \
+      SKIP_REALESRGAN="${SKIP_REALESRGAN}" GITHUB_RAW_BASE="${GITHUB_RAW_BASE}" python download_models.py; \
     fi
 
 EXPOSE 5180

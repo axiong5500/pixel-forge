@@ -98,25 +98,33 @@ cp .env.example .env
 | `ENHANCER_ENGINE` | `auto` | `auto` / `realesrgan` / `opencv` |
 | `HF_ENDPOINT` | 空 | 构建时用 HF 镜像下载 Real-ESRGAN 模型 |
 | `SKIP_REALESRGAN` | `0` | 设为 `1` 跳过 Real-ESRGAN 模型，只用 OpenCV 超分 |
+| `GITHUB_RAW_BASE` | 空 | 构建时 GitHub raw 加速前缀，用于下载 OpenCV 超分模型 |
 
 改完执行 `docker compose up -d --build`。
 
 ### 国内网络加速
 
-在 `.env` 中取消注释：
+在 `.env` 中取消注释并按需填写：
 
 ```dotenv
 HF_ENDPOINT=https://hf-mirror.com
+# OpenCV 超分模型（EDSR/FSRCNN）走 GitHub raw，国内可填加速前缀
+GITHUB_RAW_BASE=https://ghfast.top/https://raw.githubusercontent.com
 ```
 
-然后重新构建：
+保存后重建即可（compose 会自动把这两个值作为 build arg 传入）：
 
 ```bash
-docker compose build image-enhancer --build-arg HF_ENDPOINT=https://hf-mirror.com
-docker compose up -d
+docker compose up -d --build image-enhancer
 ```
 
-模型下载失败**不会导致构建失败**，服务会自动回退到 OpenCV EDSR / FSRCNN。若完全不需要 Real-ESRGAN，设 `SKIP_REALESRGAN=1` 可显著加快构建。
+模型下载失败**不会导致构建失败**，服务会自动回退到 OpenCV EDSR / FSRCNN；若两个来源都失败，则退化为 LANCZOS 插值放大（接口仍可用，但不再是 AI 超分）。若完全不需要 Real-ESRGAN，设 `SKIP_REALESRGAN=1` 可显著加快构建。
+
+构建完成后可确认模型是否真的就绪（`models` 里应出现对应引擎）：
+
+```bash
+curl http://服务器IP:5180/api/health
+```
 
 ---
 

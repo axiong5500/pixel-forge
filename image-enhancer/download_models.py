@@ -10,9 +10,13 @@ from pathlib import Path
 MODEL_DIR = Path(os.getenv("MODEL_DIR") or Path(__file__).resolve().parent / "models")
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
+# 直连 raw.githubusercontent.com：github.com/.../raw/master/ 在国内常不可达，且会多一次 302。
+# 国内服务器可在构建时通过 GITHUB_RAW_BASE 指定加速前缀，例如：
+#   GITHUB_RAW_BASE=https://ghfast.top/https://raw.githubusercontent.com
+GITHUB_RAW_BASE = (os.getenv("GITHUB_RAW_BASE") or "https://raw.githubusercontent.com").rstrip("/")
 CV_MODELS = {
-    "FSRCNN_x4.pb": "https://github.com/Saafke/FSRCNN_Tensorflow/raw/master/models/FSRCNN_x4.pb",
-    "edsr_x4.pb": "https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x4.pb",
+    "FSRCNN_x4.pb": f"{GITHUB_RAW_BASE}/Saafke/FSRCNN_Tensorflow/master/models/FSRCNN_x4.pb",
+    "edsr_x4.pb": f"{GITHUB_RAW_BASE}/Saafke/EDSR_Tensorflow/master/models/EDSR_x4.pb",
 }
 
 HF_REPO = "ibrhr/Real-ESRGAN-OpenVINO"
@@ -34,7 +38,8 @@ def download_cv() -> None:
             continue
         try:
             print(f"[models] 下载 {filename} ...")
-            with urllib.request.urlopen(url, timeout=60) as resp, open(target, "wb") as out:
+            req = urllib.request.Request(url, headers={"User-Agent": "kieslect-image-tools/1.0"})
+            with urllib.request.urlopen(req, timeout=180) as resp, open(target, "wb") as out:
                 shutil.copyfileobj(resp, out)
             print(f"[models] 完成 {filename} ({target.stat().st_size} bytes)")
         except Exception as exc:
